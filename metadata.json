@@ -1,0 +1,6 @@
+{
+  "name": "Maison Privée - Tuyệt Tác Căn Hộ Hạng Sang",
+  "description": "Dự án căn hộ hạng sang 490 căn tại KĐT Ciputra Tây Hồ bởi liên doanh CapitaLand, Mitsubishi Estate và Nomura Real Estate.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "leads": {
+      "title": "Lead",
+      "description": "Customer inquiry and booking lead submissions",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the prospective buyer"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the lead"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the lead"
+        },
+        "project": {
+          "type": "string",
+          "description": "Interested project name or unit type"
+        },
+        "budget": {
+          "type": "string",
+          "description": "Estimated budget or preferred price tier"
+        },
+        "message": {
+          "type": "string",
+          "description": "Message, consultation preference, or viewing date/time"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Consulting", "Appointment", "Site Visit", "Negotiating", "Won", "Lost"],
+          "description": "Pipeline status of the lead"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when lead was submitted"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Internal staff notes regarding the lead"
+        },
+        "source": {
+          "type": "string",
+          "description": "Form origin or channel where lead registered"
+        }
+      },
+      "required": ["fullName", "phone", "status", "createdAt"]
+    },
+    "projects": {
+      "title": "Project",
+      "description": "Real estate projects managed by the administration",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Project title"
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short project summary or marketing slogan"
+        },
+        "location": {
+          "type": "string",
+          "description": "Project address or geographical zone"
+        },
+        "totalUnits": {
+          "type": "number",
+          "description": "Total number of residential units"
+        },
+        "priceRange": {
+          "type": "string",
+          "description": "Starting price or price range"
+        },
+        "handoverYear": {
+          "type": "string",
+          "description": "Target completion and handover period"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Planning", "Under Construction", "Open For Booking", "Handing Over", "Sold Out"],
+          "description": "Commercial development phase"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Primary architectural image URL"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the project"
+        },
+        "developer": {
+          "type": "string",
+          "description": "Developer consortium or entity"
+        }
+      },
+      "required": ["name", "location", "status"]
+    },
+    "apartment_layouts": {
+      "title": "ApartmentLayout",
+      "description": "Apartment floor plans and layouts with high-resolution schematics",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "unitNumbers": { "type": "string" },
+        "tower": { "type": "string" },
+        "towerCode": { "type": "string", "enum": ["M", "P", "S"] },
+        "netArea": { "type": "string" },
+        "totalUnitsCount": { "type": "number" },
+        "bedrooms": { "type": "number" },
+        "bathrooms": { "type": "number" },
+        "hasPrivateLift": { "type": "boolean" },
+        "tagline": { "type": "string" },
+        "description": { "type": "string" },
+        "roomList": { "type": "array", "items": { "type": "string" } },
+        "imageUrl": { "type": "string" },
+        "badge": { "type": "string" },
+        "orderIndex": { "type": "number" }
+      },
+      "required": ["name", "code", "tower", "towerCode", "netArea", "bedrooms", "bathrooms", "imageUrl"]
+    }
+  },
+  "firestore": {
+    "/apartment_layouts/{layoutId}": {
+      "schema": "apartment_layouts",
+      "description": "Collection of apartment floor plans. Public read, admin write."
+    },
+    "/leads/{leadId}": {
+      "schema": "leads",
+      "description": "Collection of customer inquiries. Public create, authenticated read/write."
+    },
+    "/projects/{projectId}": {
+      "schema": "projects",
+      "description": "Collection of property projects. Public read, authenticated write."
+    },
+    "/admin_notes/{noteId}": {
+      "schema": {
+        "title": "AdminNote",
+        "description": "Internal notes and audit items",
+        "type": "object",
+        "properties": {
+          "content": { "type": "string" },
+          "author": { "type": "string" },
+          "createdAt": { "type": "string" }
+        }
+      },
+      "description": "Internal administration notes. Authenticated only."
+    }
+  }
+}

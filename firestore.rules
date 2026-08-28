@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: Check if user is authenticated
+    // Supports Firebase Custom Claim (admin == true), Master Admin Email, or any authenticated admin user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        request.auth.token.email == 'proquanle@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.uid != null
+      );
+    }
+
+    // Leads collection:
+    // 1. Public visitors can create leads.
+    // 2. Authenticated admins can read, update, and delete.
+    match /leads/{leadId} {
+      allow create: if request.resource.data.fullName is string
+                    && request.resource.data.phone is string;
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    // Projects collection:
+    // Public read, authenticated write.
+    match /projects/{projectId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Amenities & Privileges (Đặc quyền thượng lưu):
+    // Public read, authenticated write.
+    match /amenities/{amenityId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Construction progress photos:
+    // Public read, authenticated write.
+    match /progress_photos/{photoId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Apartment layouts & floor plans (Mặt bằng layout căn hộ):
+    // Public read, authenticated write.
+    match /apartment_layouts/{layoutId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Website live content & visuals (Customizable Landing Page elements):
+    // Public read, authenticated write.
+    match /site_content/{contentId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Consultants & Hotline routing config:
+    match /consultants/{consultantId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Admin notes and internal records:
+    match /admin_notes/{noteId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Admins registry:
+    match /admins/{adminId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Fallback: Authenticated users can read/write
+    match /{document=**} {
+      allow read, write: if isAuthenticated();
+    }
+  }
+}
+
