@@ -31,13 +31,13 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
             </a>
             <span className="text-[#F9F7F2]/30">•</span>
             <a
-              href="https://zalo.me/0987629821"
+              href={`https://zalo.me/${(content.contactZalo || '0987629821').replace(/\s+/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-blue-300 hover:text-white font-medium flex items-center gap-1.5 transition-colors"
             >
               <span className="px-1.5 py-0.2 bg-[#0068FF] text-white text-[9px] font-bold rounded">Zalo</span>
-              <span>Zalo: <strong>0987 629 821</strong> (Chat trực tiếp)</span>
+              <span>Zalo: <strong>{content.contactZalo || '0987 629 821'}</strong> (Chat trực tiếp)</span>
             </a>
           </div>
         </div>

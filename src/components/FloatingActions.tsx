@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { routeConsultantByDemand } from '../utils/contactRouter';
 import { ConsultantHotline } from '../types';
+import { useSiteContent } from '../context/SiteContentContext';
 
 interface FloatingActionsProps {
   onOpenBooking: () => void;
@@ -13,10 +14,15 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({
   onOpenBrochure,
   onOpenChatbot,
 }) => {
+  const { content } = useSiteContent();
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [activeConsultant, setActiveConsultant] = useState<ConsultantHotline>(() => {
     return routeConsultantByDemand().consultant;
   });
+
+  const displayPhone = content.contactHotline || activeConsultant.phone;
+  const displayPhoneRaw = (content.contactHotline || activeConsultant.phoneRaw).replace(/\s+/g, '');
+  const displayZaloPhone = (content.contactZalo || activeConsultant.zaloPhone).replace(/\s+/g, '');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -37,7 +43,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({
       <button
         onClick={onOpenChatbot}
         className="flex items-center gap-2.5 bg-gradient-to-r from-[#162031] via-[#1f304d] to-[#162031] text-[#E3C285] px-4 py-2.5 shadow-2xl border border-[#E3C285] hover:border-white transition-all group rounded-full cursor-pointer animate-pulse hover:animate-none"
-        title="Trợ lý AI & Tự động điều phối 3 Hotline Zalo"
+        title="Trợ lý AI & Tự động điều phối Hotline Zalo"
       >
         <div className="relative">
           <span className="material-symbols-outlined text-xl text-[#E3C285]">smart_toy</span>
@@ -48,30 +54,30 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({
             AI TƯ VẤN & ĐIỀU PHỐI HOTLINE
           </div>
           <div className="text-[9px] text-[#E3C285]/90 font-sans flex items-center gap-1">
-            <span>3 Chuyên viên trực • Zalo tức thì</span>
+            <span>Chuyên viên trực • Zalo tức thì</span>
           </div>
         </div>
       </button>
 
-      {/* Load-Balanced Hotline Call Pill */}
+      {/* Realtime Firestore Hotline Call Pill */}
       <a
-        href={`tel:${activeConsultant.phoneRaw}`}
+        href={`tel:${displayPhoneRaw}`}
         className="flex items-center gap-2 bg-[#162031] text-[#E3C285] px-3.5 py-2 shadow-2xl border border-[#E3C285]/50 hover:bg-black hover:border-[#FFFFFF] transition-all group rounded-sm"
-        title={`Hotline trực tuyến (${activeConsultant.name}): ${activeConsultant.phone}`}
+        title={`Hotline trực tuyến: ${displayPhone}`}
       >
         <span className="material-symbols-outlined text-base text-[#E3C285]">call</span>
         <span className="font-label-caps text-xs font-semibold tracking-wider">
-          HOTLINE: {activeConsultant.phone}
+          HOTLINE: {displayPhone}
         </span>
       </a>
 
-      {/* Load-Balanced Zalo Direct Contact Pill */}
+      {/* Realtime Firestore Zalo Direct Contact Pill */}
       <a
-        href={`https://zalo.me/${activeConsultant.zaloPhone}`}
+        href={`https://zalo.me/${displayZaloPhone}`}
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center gap-2 bg-[#0068FF] text-white px-3.5 py-2 shadow-2xl hover:bg-[#0052cc] transition-all font-label-caps text-xs font-semibold tracking-wider group rounded-sm border border-white/20"
-        title={`Chat Zalo với ${activeConsultant.name}: ${activeConsultant.phone}`}
+        title={`Chat Zalo trực tiếp: ${displayZaloPhone}`}
       >
         <div className="w-4 h-4 rounded-full bg-white text-[#0068FF] flex items-center justify-center font-bold text-[9px] tracking-tighter">
           Zalo

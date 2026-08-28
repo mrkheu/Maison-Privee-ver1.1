@@ -281,7 +281,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ onSuccessSubmit }) => 
           </a>
 
           <a
-            href="https://zalo.me/0987629821"
+            href={`https://zalo.me/${(content.contactZalo || '0987629821').replace(/\s+/g, '')}`}
             target="_blank"
             rel="noopener noreferrer"
             className="p-4 bg-[#0068FF]/15 hover:bg-[#0068FF]/25 border border-[#0068FF]/50 hover:border-[#0068FF] rounded-sm flex items-center gap-4 transition-all group cursor-pointer"

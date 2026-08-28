@@ -229,6 +229,7 @@ export default function App() {
 
             {/* 4. Bộ Sưu Tập Căn Hộ Section */}
             <Apartments
+              layouts={dynamicLayouts}
               onSelectUnit={(unit) => setSelectedFloorPlanUnit(unit)}
               onContactUnit={(unit) => handleOpenBooking(unit)}
             />

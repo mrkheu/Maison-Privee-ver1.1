@@ -1,18 +1,65 @@
 import React, { useState } from 'react';
-import { APARTMENT_COLLECTION } from '../data/propertyData';
-import { ApartmentUnit } from '../types';
+import { APARTMENT_COLLECTION as DEFAULT_APARTMENT_COLLECTION } from '../data/propertyData';
+import { ApartmentUnit, ApartmentLayout } from '../types';
 import { useSiteContent } from '../context/SiteContentContext';
 
 interface ApartmentsProps {
+  layouts?: ApartmentLayout[];
   onSelectUnit: (unit: ApartmentUnit) => void;
   onContactUnit: (unit: ApartmentUnit) => void;
 }
 
-export const Apartments: React.FC<ApartmentsProps> = ({ onSelectUnit, onContactUnit }) => {
+export const Apartments: React.FC<ApartmentsProps> = ({
+  layouts,
+  onSelectUnit,
+  onContactUnit,
+}) => {
   const { content } = useSiteContent();
   const [selectedFilter, setSelectedFilter] = useState<'ALL' | 'M' | 'P' | 'LIMITED'>('ALL');
 
-  const filteredCollection = APARTMENT_COLLECTION.filter((unit) => {
+  // Convert Firestore layouts to interactive units if available
+  const dynamicUnits: ApartmentUnit[] = React.useMemo(() => {
+    if (!layouts || layouts.length === 0) {
+      return DEFAULT_APARTMENT_COLLECTION;
+    }
+
+    const unitLayouts = layouts.filter(
+      (l) => l.category !== 'building' && !l.code.startsWith('MASTER') && !l.code.startsWith('FLOOR') && !l.code.startsWith('SKY')
+    );
+
+    if (unitLayouts.length === 0) {
+      return DEFAULT_APARTMENT_COLLECTION;
+    }
+
+    return unitLayouts.map((layout) => {
+      const isTowerP = layout.towerCode === 'P';
+      const isLimited = layout.bedrooms >= 4 || layout.name.toLowerCase().includes('duplex') || layout.name.toLowerCase().includes('penthouse');
+      return {
+        id: layout.id,
+        name: layout.name,
+        tower: isLimited ? 'Giới Hạn' : isTowerP ? 'P' : 'M',
+        type: `${layout.bedrooms}PN + ${layout.bathrooms}WC (${layout.netArea})`,
+        area: layout.netArea,
+        bedrooms: layout.bedrooms,
+        bathrooms: layout.bathrooms,
+        direction: layout.tagline || (isTowerP ? 'View Panorama Hồ Tây & Sông Hồng' : 'View Sân Golf Ciputra & Sông Hồng'),
+        view: layout.description || 'Sông Hồng & Sân Golf Ciputra',
+        priceEstimated: layout.priceEstimate || 'Liên hệ báo giá chi tiết',
+        privateLift: layout.hasPrivateLift,
+        highlight: layout.tagline || `${layout.bedrooms}PN tối ưu không gian sống`,
+        description: layout.description || `Không gian sống thượng lưu tại tháp ${layout.tower} với tiêu chuẩn bàn giao cao cấp.`,
+        features: layout.roomList && layout.roomList.length > 0 ? layout.roomList : [
+          layout.hasPrivateLift ? 'Sở hữu sảnh thang máy riêng biệt' : 'Thang máy tiêu chuẩn cao',
+          'Phòng khách kết nối logia panorama',
+          'Khu bếp tiêu chuẩn hiện đại',
+        ],
+        floorPlanUrl: layout.imageUrl,
+        isFeatured: layout.hasPrivateLift || layout.bedrooms >= 3,
+      };
+    });
+  }, [layouts]);
+
+  const filteredCollection = dynamicUnits.filter((unit) => {
     if (selectedFilter === 'ALL') return true;
     if (selectedFilter === 'M') return unit.tower === 'M' || unit.tower.includes('M');
     if (selectedFilter === 'P') return unit.tower === 'P' || unit.tower.includes('P') || unit.tower === 'Premium';
@@ -46,7 +93,7 @@ export const Apartments: React.FC<ApartmentsProps> = ({ onSelectUnit, onContactU
                     : 'text-[#F9F7F2]/70 hover:text-white hover:bg-white/5'
                 }`}
               >
-                Tất Cả ({APARTMENT_COLLECTION.length} Dòng Căn)
+                Tất Cả ({dynamicUnits.length} Dòng Căn)
               </button>
               <button
                 onClick={() => setSelectedFilter('M')}
